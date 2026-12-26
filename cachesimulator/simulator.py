@@ -100,12 +100,18 @@ class Simulator(object):
         num_blocks = cache_size // num_words_per_block
         num_sets = num_blocks // num_blocks_per_set
 
-        # Ensure that the number of bits used to represent each address is
-        # always large enough to represent the largest address
-        num_addr_bits = max(num_addr_bits, int(math.log2(max(word_addrs))) + 1)
-
         num_offset_bits = int(math.log2(num_words_per_block))
         num_index_bits = int(math.log2(num_sets))
+
+        # Ensure that the number of bits used to represent each address is
+        # always large enough to represent the largest address, as well as to
+        # hold the index and the offset
+        num_addr_bits = max(
+            num_addr_bits,
+            max(word_addrs).bit_length(),
+            num_index_bits + num_offset_bits,
+        )
+
         num_tag_bits = num_addr_bits - num_index_bits - num_offset_bits
 
         refs = self.get_addr_refs(
